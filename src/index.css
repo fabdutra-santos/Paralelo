@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --color-brand-black: #08090b;
+  --color-brand-dark: #0e1014;
+  --color-brand-surface: #15181e;
+  --color-brand-border: #232832;
+  --color-brand-muted: #9CA3AF;
+  --color-brand-light: #F9FAFB;
+  --color-brand-accent: #e2e8f0;
+  --color-brand-blue: #29ABE2;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232832;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b4252;
+}
+
+/* Subtle hero vignette (slightly more transparent) */
+.vignette-overlay {
+  background: radial-gradient(
+    circle at center,
+    rgba(14, 16, 20, 0.15) 0%,
+    rgba(8, 9, 11, 0.72) 100%
+  );
+}
+
+/* Ambient subtle grain background */
+.bg-noise {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes heroSlideFill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.animate-hero-progress {
+  animation: heroSlideFill 3s linear forwards;
+}
+
+/* Hero Carousel Camera Motions (Zoom In, Zoom Out, Pan Right, Pan Left) */
+@keyframes kbZoomIn {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.14) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kbZoomOut {
+  0% {
+    transform: scale(1.14) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes kbPanRight {
+  0% {
+    transform: scale(1.12) translate3d(-2.5%, 0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(2.5%, 0, 0);
+  }
+}
+
+@keyframes kbPanLeft {
+  0% {
+    transform: scale(1.12) translate3d(2.5%, 0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(-2.5%, 0, 0);
+  }
+}
+
+.animate-kb-zoom-in {
+  animation: kbZoomIn 7s linear forwards;
+  will-change: transform;
+}
+
+.animate-kb-zoom-out {
+  animation: kbZoomOut 7s linear forwards;
+  will-change: transform;
+}
+
+.animate-kb-pan-right {
+  animation: kbPanRight 7s linear forwards;
+  will-change: transform;
+}
+
+.animate-kb-pan-left {
+  animation: kbPanLeft 7s linear forwards;
+  will-change: transform;
+}
+
+
+
+

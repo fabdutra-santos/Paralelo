@@ -1,0 +1,6 @@
+{
+  "name": "PARALELO 3D | Estúdio de Visualização Arquitetônica & ArchViz",
+  "description": "Estúdio de computação gráfica de alto padrão especializado em imagens hiper-realistas, animações e narrativa visual para arquitetura e incorporação imobiliária. Direção de Fábio Dutra.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
