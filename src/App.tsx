@@ -664,9 +664,8 @@ export default function App() {
                       poster={slide.image}
                       autoPlay={idx === 0}
                       muted
-                      loop
                       playsInline
-                      preload={isActive || isNext ? 'auto' : 'metadata'}
+                      preload="auto"
                       className="w-full h-full object-cover brightness-[0.82] pointer-events-none"
                     />
                   ) : (
