@@ -1530,7 +1530,7 @@ export default function App() {
                 ? '2026 PARALELO ARQUITETURA DIGITAL - TODOS OS DIREITOS RESERVADOS - '
                 : '2026 PARALELO DIGITAL ARCHITECTURE - ALL RIGHTS RESERVED - '}
               <a
-                href="https://www.instagram.com/fabio.dutra.santos/"
+                href="https://www.instagram.com/paralelo_3d/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[#6B7280] hover:text-[#9CA3AF] transition-colors"
