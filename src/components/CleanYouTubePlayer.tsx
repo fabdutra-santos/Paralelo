@@ -279,8 +279,8 @@ export const CleanYouTubePlayer: React.FC<CleanYouTubePlayerProps> = ({
         isMaximized
           ? 'w-screen h-screen rounded-none border-0'
           : src
-            ? 'h-[64vh] max-h-[64vh] w-auto max-w-full rounded-lg border border-brand-border/60'
-            : 'h-[64vh] max-h-[64vh] aspect-video max-w-full rounded-lg border border-brand-border/60'
+            ? 'max-h-[48vh] sm:max-h-[58vh] md:h-[64vh] md:max-h-[64vh] w-auto max-w-full rounded-lg border border-brand-border/60'
+            : 'max-h-[48vh] sm:max-h-[58vh] md:h-[64vh] md:max-h-[64vh] aspect-video max-w-full rounded-lg border border-brand-border/60'
       }`}
     >
       {src ? (
@@ -311,7 +311,9 @@ export const CleanYouTubePlayer: React.FC<CleanYouTubePlayerProps> = ({
             e.currentTarget.play().catch(() => {});
           }}
           className={`w-auto max-w-full object-contain pointer-events-none ${
-            isMaximized ? 'h-screen max-h-screen' : 'h-[64vh] max-h-[64vh]'
+            isMaximized
+              ? 'h-screen max-h-screen'
+              : 'max-h-[48vh] sm:max-h-[58vh] md:h-[64vh] md:max-h-[64vh]'
           }`}
         >
           <source src={src} type="video/mp4" />

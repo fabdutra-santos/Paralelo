@@ -1673,7 +1673,7 @@ export default function App() {
               className={`relative w-full max-w-full flex items-center justify-center ${
                 isMediaMaximized
                   ? 'h-screen max-h-screen'
-                  : 'h-[64vh] max-h-[64vh]'
+                  : 'flex-1 min-h-0 max-h-[52vh] sm:max-h-[60vh] md:max-h-[64vh]'
               }`}
             >
               {(() => {
@@ -1711,7 +1711,7 @@ export default function App() {
                       className={`relative flex items-center justify-center group/media ${
                         isMediaMaximized
                           ? 'w-screen h-screen'
-                          : 'h-[64vh] max-h-[64vh] w-[min(92vw,calc(64vh*1.6))] max-w-full'
+                          : 'h-full max-h-[48vh] sm:max-h-[58vh] md:max-h-[64vh] w-[min(92vw,calc(64vh*1.6))] max-w-full'
                       }`}
                     >
                       <iframe
@@ -1789,7 +1789,7 @@ export default function App() {
                     className={`relative inline-flex items-center justify-center group/media ${
                       isMediaMaximized
                         ? 'w-screen h-screen'
-                        : 'h-[64vh] max-h-[64vh] max-w-full'
+                        : 'max-h-full max-w-full'
                     }`}
                   >
                     <ArchVizImage
@@ -1801,7 +1801,7 @@ export default function App() {
                       className={`w-auto max-w-full object-contain shadow-2xl transition-all duration-300 ${
                         isMediaMaximized
                           ? 'h-screen max-h-screen rounded-none'
-                          : 'h-[64vh] max-h-[64vh] rounded-lg'
+                          : 'max-h-[48vh] sm:max-h-[58vh] md:h-[64vh] md:max-h-[64vh] rounded-lg'
                       }`}
                     />
                     <button
@@ -1863,7 +1863,7 @@ export default function App() {
 
             {/* Project Gallery Thumbnail Strip */}
             <div
-              className={` items-center gap-2 z-20 max-w-full overflow-x-auto px-4 py-1.5 scroll-smooth ${
+              className={`shrink-0 items-center gap-2 z-20 max-w-full overflow-x-auto px-4 py-1.5 scroll-smooth ${
                 isMediaMaximized ? 'hidden' : 'flex'
               }`}
               onClick={(e) => e.stopPropagation()}
@@ -1892,7 +1892,7 @@ export default function App() {
                     }}
                     type="button"
                     onClick={() => setLightboxImageIndex(idx)}
-                    className={`relative w-14 sm:w-18 aspect-[16/10] rounded overflow-hidden border transition-all cursor-pointer shrink-0 ${
+                    className={`relative w-14 h-9 sm:w-18 sm:h-11 rounded overflow-hidden border transition-all cursor-pointer shrink-0 ${
                       isSelectedImg
                         ? 'border-[#29ABE2] opacity-100 scale-105'
                         : 'border-white/20 opacity-50 hover:opacity-85'
