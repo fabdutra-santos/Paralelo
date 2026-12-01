@@ -37,7 +37,7 @@ export const HERO_SLIDES: HeroSlideItem[] = [
     location: 'Paulista, PE',
     locationEn: 'Paulista, PE',
     image: '/assets/aistudio/P3 (1).jpg',
-    video: '/assets/aistudio/Head02_1080_cb8f200e.mp4',
+    video: '/assets/aistudio/Head02_1080_0674a792.mp4',
   },
   {
     id: 3,
@@ -227,6 +227,7 @@ export const PROJECTS: ProjectItem[] = [
       '/assets/aistudio/P3 (9).jpg',
       '/assets/aistudio/P3 (10).jpg',
       '/assets/aistudio/P3 (11).jpg',
+      '/assets/aistudio/P3_12_web.mp4',
     ],
   },
   {
