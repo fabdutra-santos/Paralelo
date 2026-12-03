@@ -132,6 +132,21 @@
   will-change: transform;
 }
 
+/* Media protection: block drag, long-press callout on mobile, selection, and print capture */
+img,
+video,
+[data-protected-media] {
+  -webkit-user-drag: none;
+  user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 
-
-
+@media print {
+  img,
+  video,
+  iframe {
+    visibility: hidden !important;
+  }
+}

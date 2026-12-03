@@ -207,6 +207,117 @@ export default function App() {
     return () => clearInterval(timer);
   }, [heroSlideIndex, heroSlides.length, advanceHeroSlide]);
 
+  const scrollVerifyTimerRef = useRef<number | null>(null);
+
+  const clearScrollVerify = useCallback(() => {
+    if (scrollVerifyTimerRef.current !== null) {
+      window.clearInterval(scrollVerifyTimerRef.current);
+      scrollVerifyTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleUserScrollInterrupt = () => clearScrollVerify();
+    window.addEventListener('wheel', handleUserScrollInterrupt, {
+      passive: true,
+    });
+    window.addEventListener('touchstart', handleUserScrollInterrupt, {
+      passive: true,
+    });
+    return () => {
+      clearScrollVerify();
+      window.removeEventListener('wheel', handleUserScrollInterrupt);
+      window.removeEventListener('touchstart', handleUserScrollInterrupt);
+    };
+  }, [clearScrollVerify]);
+
+  // Global media anti-download protection (blocks right-click, drag-save, save/source/devtools shortcuts on media)
+  useEffect(() => {
+    const isProtectedTarget = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return false;
+      const tag = target.tagName;
+      if (tag === 'IMG' || tag === 'VIDEO') return true;
+      return Boolean(
+        target.closest(
+          '[data-protected-media="true"], #hero, #portfolio, #about, #lightbox-modal'
+        )
+      );
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      if (isProtectedTarget(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const handleDragStart = (e: DragEvent) => {
+      if (isProtectedTarget(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      const hasModifier = e.ctrlKey || e.metaKey;
+      if (
+        e.key === 'F12' ||
+        (hasModifier && (key === 's' || key === 'u')) ||
+        (hasModifier && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'))
+      ) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('dragstart', handleDragStart);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('dragstart', handleDragStart);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const scrollToElementById = useCallback(
+    (sectionId: string) => {
+      clearScrollVerify();
+      if (sectionId === 'hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const el = document.getElementById(sectionId);
+      if (!el) return;
+
+      const getTargetY = () =>
+        Math.max(
+          0,
+          Math.round(el.getBoundingClientRect().top + window.scrollY)
+        );
+
+      let lastTargetY = getTargetY();
+      window.scrollTo({ top: lastTargetY, behavior: 'smooth' });
+
+      // Re-verify target position during smooth scroll in case any lazy asset settles
+      let checks = 0;
+      scrollVerifyTimerRef.current = window.setInterval(() => {
+        checks += 1;
+        const currentTargetY = getTargetY();
+        if (Math.abs(currentTargetY - lastTargetY) > 4) {
+          lastTargetY = currentTargetY;
+          window.scrollTo({ top: currentTargetY, behavior: 'smooth' });
+        }
+        if (checks >= 10) {
+          clearScrollVerify();
+          const finalY = getTargetY();
+          if (Math.abs(window.scrollY - finalY) > 6) {
+            window.scrollTo({ top: finalY, behavior: 'smooth' });
+          }
+        }
+      }, 120);
+    },
+    [clearScrollVerify]
+  );
+
   const scrollToSection = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
       e.preventDefault();
@@ -214,16 +325,9 @@ export default function App() {
       if (window.location.hash) {
         window.history.replaceState(null, '', window.location.pathname);
       }
-      if (sectionId === 'hero') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      scrollToElementById(sectionId);
     },
-    []
+    [scrollToElementById]
   );
 
   const currentLightboxProject =
@@ -326,10 +430,7 @@ export default function App() {
         ? `Referência de mood e acabamento: "${project.title}" (${project.scope}). Gostaria de orçar imagens com padrão similar para nosso lançamento.`
         : `Mood & finish reference: "${project.titleEn}" (${project.scopeEn}). I would like to request a quote for similar visuals for our upcoming launch.`
     );
-    const contactEl = document.getElementById('contact');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth' });
-    }
+    scrollToElementById('contact');
   };
 
   const copyTextToClipboard = useCallback((text: string) => {
@@ -460,12 +561,14 @@ export default function App() {
           <a
             href="#hero"
             onClick={(e) => scrollToSection(e, 'hero')}
-            className="inline-flex items-center shrink-0 hover:opacity-90 transition-opacity"
+            onContextMenu={(e) => e.preventDefault()}
+            className="inline-flex items-center shrink-0 hover:opacity-90 transition-opacity select-none"
           >
             <img
               src="/assets/aistudio/Logo_Paralelo_febf7854.png"
               alt="PARALELO 3D"
-              className="h-11 md:h-13 w-auto object-contain"
+              draggable={false}
+              className="h-11 md:h-13 w-auto object-contain pointer-events-none select-none"
             />
           </a>
 
@@ -640,7 +743,12 @@ export default function App() {
           className="relative h-screen min-h-[680px] w-full overflow-hidden bg-brand-black [overflow-anchor:none]"
         >
           {/* Fullscreen Cinematic Background Slider (08 slides with smooth crossfade and non-repeating random Zoom/Pan) */}
-          <div className="absolute inset-0 z-0 overflow-hidden">
+          <div
+            data-protected-media="true"
+            onContextMenu={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
+            className="absolute inset-0 z-0 overflow-hidden select-none"
+          >
             {heroSlides.map((slide, idx) => {
               const isActive = idx === heroSlideIndex;
               const isNext = idx === (heroSlideIndex + 1) % heroSlides.length;
@@ -666,7 +774,13 @@ export default function App() {
                       muted
                       playsInline
                       preload="auto"
-                      className="w-full h-full object-cover brightness-[0.82] pointer-events-none"
+                      draggable={false}
+                      controlsList="nodownload noplaybackrate noremoteplayback"
+                      disablePictureInPicture
+                      disableRemotePlayback
+                      onContextMenu={(e) => e.preventDefault()}
+                      onDragStart={(e) => e.preventDefault()}
+                      className="w-full h-full object-cover brightness-[0.82] pointer-events-none select-none"
                     />
                   ) : (
                     <div
@@ -929,11 +1043,14 @@ export default function App() {
                 return (
                   <article
                     key={proj.id}
+                    data-protected-media="true"
+                    onContextMenu={(e) => e.preventDefault()}
+                    onDragStart={(e) => e.preventDefault()}
                     onClick={() => {
                       setLightboxImageIndex(0);
                       setLightboxIndex(index);
                     }}
-                    className={`group relative cursor-pointer overflow-hidden rounded-2xl bg-brand-surface border border-brand-border/60 hover:border-white/40 transition-colors duration-300 ${proj.bentoSpan}`}
+                    className={`group relative cursor-pointer overflow-hidden rounded-2xl bg-brand-surface border border-brand-border/60 hover:border-white/40 transition-colors duration-300 select-none ${proj.bentoSpan}`}
                   >
                     <div
                       className={`w-full h-full overflow-hidden relative ${
@@ -948,7 +1065,7 @@ export default function App() {
                         fallbackTitle={displayTitle}
                         fallbackSubtitle={displayLocation}
                         loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 brightness-95 group-hover:brightness-100"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 brightness-95 group-hover:brightness-100"
                       />
 
                       {/* Discreet top-left gallery media counter */}
@@ -1549,11 +1666,15 @@ export default function App() {
             </p>
           </div>
 
-          <div className="inline-flex items-center shrink-0 md:ml-auto">
+          <div
+            onContextMenu={(e) => e.preventDefault()}
+            className="inline-flex items-center shrink-0 md:ml-auto select-none"
+          >
             <img
               src="/assets/aistudio/Logo_Paralelo_febf7854.png"
               alt="PARALELO 3D"
-              className="h-11 md:h-13 w-auto object-contain"
+              draggable={false}
+              className="h-11 md:h-13 w-auto object-contain pointer-events-none select-none"
             />
           </div>
         </div>
@@ -1782,11 +1903,14 @@ export default function App() {
 
                 return (
                   <div
+                    data-protected-media="true"
+                    onContextMenu={(e) => e.preventDefault()}
+                    onDragStart={(e) => e.preventDefault()}
                     onDoubleClick={(e) => {
                       e.stopPropagation();
                       toggleMediaMaximize();
                     }}
-                    className={`relative inline-flex items-center justify-center group/media ${
+                    className={`relative inline-flex items-center justify-center group/media select-none ${
                       isMediaMaximized
                         ? 'w-screen h-screen'
                         : 'max-h-full max-w-full'
@@ -1803,6 +1927,10 @@ export default function App() {
                           ? 'h-screen max-h-screen rounded-none'
                           : 'max-h-[48vh] sm:max-h-[58vh] md:h-[64vh] md:max-h-[64vh] rounded-lg'
                       }`}
+                    />
+                    <div
+                      className="absolute inset-0 z-20"
+                      aria-hidden="true"
                     />
                     <button
                       type="button"
@@ -1891,8 +2019,9 @@ export default function App() {
                       }
                     }}
                     type="button"
+                    onContextMenu={(e) => e.preventDefault()}
                     onClick={() => setLightboxImageIndex(idx)}
-                    className={`relative w-14 h-9 sm:w-18 sm:h-11 rounded overflow-hidden border transition-all cursor-pointer shrink-0 ${
+                    className={`relative w-14 h-9 sm:w-18 sm:h-11 rounded overflow-hidden border transition-all cursor-pointer shrink-0 select-none ${
                       isSelectedImg
                         ? 'border-[#29ABE2] opacity-100 scale-105'
                         : 'border-white/20 opacity-50 hover:opacity-85'
@@ -1912,7 +2041,8 @@ export default function App() {
                       <img
                         src={imgUrl}
                         alt=""
-                        className="w-full h-full object-cover"
+                        draggable={false}
+                        className="w-full h-full object-cover pointer-events-none select-none"
                       />
                     )}
                   </button>

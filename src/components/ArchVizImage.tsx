@@ -64,9 +64,18 @@ export const ArchVizImage: React.FC<ArchVizImageProps> = ({
         alt={alt || fallbackTitle}
         decoding="async"
         referrerPolicy="no-referrer"
+        draggable={false}
         onLoad={() => setIsLoaded(true)}
         onError={() => setHasError(true)}
-        className={`${className} ${isLoaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-500`}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          props.onContextMenu?.(e);
+        }}
+        onDragStart={(e) => {
+          e.preventDefault();
+          props.onDragStart?.(e);
+        }}
+        className={`select-none pointer-events-none ${className} ${isLoaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-500`}
         {...props}
       />
     </>
